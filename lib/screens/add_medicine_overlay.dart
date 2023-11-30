@@ -318,22 +318,24 @@ class _AddMedicineOverlayState extends State<AddMedicineOverlay> {
 
 
   Widget _buildTimeSelector() {
+    int selectedTimesCount = _selectedTimes.length;
+
     return Column(
       children: [
         Text('Select number of times'),
-
         DropdownButton<int>(
-          value: _selectedTimes.length,
+          value: selectedTimesCount,
           onChanged: (int? newValue) {
             if (newValue != null) {
               setState(() {
+                selectedTimesCount = newValue;
                 _selectedTimes = List.generate(
-                  newValue,
+                  selectedTimesCount,
                       (index) => TimeOfDay(
                     hour: 8 + index * 2, // Start from 8 AM with a 2-hour interval
                     minute: 0,
                   ).format(context),
-                );
+                ).toList();
               });
             }
           },
@@ -347,7 +349,7 @@ class _AddMedicineOverlayState extends State<AddMedicineOverlay> {
         ),
         SizedBox(height: 8.0),
         Text('Selected Times'),
-        for (int i = 0; i < _selectedTimes.length; i++) ...[
+        for (int i = 0; i < selectedTimesCount; i++) ...[
           ElevatedButton(
             onPressed: () async {
               await _selectTimeAndUpdateList(i);
@@ -359,6 +361,9 @@ class _AddMedicineOverlayState extends State<AddMedicineOverlay> {
       ],
     );
   }
+
+
+
 
 
 
