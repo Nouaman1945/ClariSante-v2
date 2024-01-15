@@ -28,8 +28,6 @@ class MyApp extends StatelessWidget {
             const Locale('de'),
           ],
           localizationsDelegates: [
-            // Add your localization delegates
-            // ...
             DefaultMaterialLocalizations.delegate,
             DefaultWidgetsLocalizations.delegate,
           ],

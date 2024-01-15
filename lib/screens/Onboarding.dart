@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:projectt/screens/Langue.dart';
 
+
 class Onboarding extends StatelessWidget {
   const Onboarding({super.key});
 
@@ -34,53 +35,55 @@ class Onboarding extends StatelessWidget {
                   topRight: Radius.circular(24),
                 ),
               ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.center, // Align children to the center horizontally
-                children: [
-                  SizedBox(height: 40),
-                  Text(
-                    'ClariSante: Your\n Medication Companion\n Scan, Listen, Empower.',
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w600,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.center, // Align children to the center horizontally
+                  children: [
+                    SizedBox(height: 40),
+                    Text(
+                      'ClariSante: Your\n Medication Companion\n Scan, Listen, Empower.',
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      textAlign: TextAlign.center,
                     ),
-                    textAlign: TextAlign.center,
-                  ),
-                  SizedBox(height: 10),
-                  Text(
-                    'Transforming your medication\n experience. Scan, listen, and empower\n your health journey effortlessly. Your\n personal assistant for medication\n details, reminders, and more.',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Color(0xFF878787),
-                      fontWeight: FontWeight.w500,
+                    SizedBox(height: 10),
+                    Text(
+                      'Transforming your medication\n experience. Scan, listen, and empower\n your health journey effortlessly. Your\n personal assistant for medication\n details, reminders, and more.',
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: Color(0xFF878787),
+                        fontWeight: FontWeight.w500,
+                      ),
+                      textAlign: TextAlign.center,
                     ),
-                    textAlign: TextAlign.center,
-                  ),
-                  SizedBox(height: 24),
-                  SizedBox(
-                    height: 53,
-                    width: 376,
-                    child: ElevatedButton(
-                      onPressed: () {
-                        Navigator.push(context, MaterialPageRoute(builder: (context) => Langue()));
-                      },
-                      child: Text(
-                        'Get Started',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
+                    SizedBox(height: 24),
+                    SizedBox(
+                      height: 53,
+                      width: 376,
+                      child: ElevatedButton(
+                        onPressed: () {
+                          Navigator.push(context, MaterialPageRoute(builder: (context) => Langue()));
+                        },
+                        child: Text(
+                          'Get Started',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          primary: Color(0xFFFC7B32),
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                         ),
                       ),
-                      style: ElevatedButton.styleFrom(
-                        primary: Color(0xFFFC7B32),
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                      ),
                     ),
-                  ),
-                  SizedBox(height: 15),
-                ],
+                    SizedBox(height: 15),
+                  ],
+                ),
               ),
             ),
           ),
