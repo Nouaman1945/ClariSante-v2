@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'dart:io';
 import 'package:provider/provider.dart';
-import '../utils/app_state.dart'; // Import the AppState class
+import '../utils/app_state.dart';
 
 class ScannerScreen extends StatefulWidget {
   @override
@@ -12,73 +12,51 @@ class ScannerScreen extends StatefulWidget {
 class _ScannerScreenState extends State<ScannerScreen> {
   PickedFile? _pickedImage;
 
+  Color getBackgroundColor(AppState appState) => appState.themeData == ThemeData.dark() ? Colors.white : Colors.black26;
+  Color getButtonColor(AppState appState) => appState.themeData == ThemeData.dark() ? Colors.deepOrange : Colors.amber[100] ?? Colors.grey;
+  Color getIconColor(AppState appState) => appState.themeData == ThemeData.dark() ? Colors.amber[100] ?? Colors.grey : Colors.deepOrange;
+
+  FloatingActionButton createButton({required IconData icon, required Color iconColor, required Color buttonColor, required VoidCallback onPressed}) {
+    return FloatingActionButton(
+      onPressed: onPressed,
+      child: Icon(icon, color: iconColor),
+      backgroundColor: buttonColor,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     var appState = Provider.of<AppState>(context);
-
-    // Define background and button colors based on the theme
-    Color backgroundColor = appState.themeData == ThemeData.dark()
-        ? Colors.white
-        : Colors.black26;  // Light background color for light theme
-
-    Color buttonColor = appState.themeData == ThemeData.dark()
-        ? Colors.deepOrange
-        : Colors.amber[100] ?? Colors.grey;
-
-    Color iconColor = appState.themeData == ThemeData.dark()
-        ? Colors.amber[100] ?? Colors.grey// Dark icon color for dark theme
-        : Colors.deepOrange; // Light icon color for light theme
+    Color backgroundColor = getBackgroundColor(appState);
+    Color buttonColor = getButtonColor(appState);
+    Color iconColor = getIconColor(appState);
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Scanner'),
+        title: Text('Scanner', style: TextStyle(fontFamily: 'Roboto', fontSize: 24, color: Colors.white)),
+        backgroundColor: Colors.deepOrange,
       ),
       body: Container(
-        color: backgroundColor,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topRight,
+            end: Alignment.bottomLeft,
+            colors: [Colors.blue, Colors.red],
+          ),
+        ),
         child: Stack(
           children: [
             Center(
               child: _pickedImage != null
-                  ? Image.file(
-                File(_pickedImage!.path),
-                fit: BoxFit.cover,
-                width: double.infinity,
-                height: double.infinity,
-              )
-                  : ElevatedButton(
-                onPressed: () {
-                  _pickImage(ImageSource.camera);
-                },
-                child: Icon(
-                  Icons.camera_alt,
-                  color: iconColor,
-                ),
-                style: ElevatedButton.styleFrom(
-                  shape: CircleBorder(),
-                  primary: buttonColor,
-                  padding: EdgeInsets.all(40),
-                ),
-              ),
+                  ? Image.file(File(_pickedImage!.path), fit: BoxFit.cover, width: double.infinity, height: double.infinity)
+                  : createButton(icon: Icons.camera_alt, iconColor: iconColor, buttonColor: buttonColor, onPressed: () => _pickImage(ImageSource.camera)),
             ),
             Align(
               alignment: Alignment.topLeft,
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: _pickedImage != null
-                    ? ElevatedButton(
-                  onPressed: () {
-                    _deleteImage();
-                  },
-                  child: Icon(
-                    Icons.close,
-                    color: Colors.white, // Customize as needed
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    shape: CircleBorder(),
-                    primary: Colors.red,
-                    padding: EdgeInsets.all(8),
-                  ),
-                )
+                    ? createButton(icon: Icons.close, iconColor: Colors.white, buttonColor: Colors.red, onPressed: _deleteImage)
                     : Container(),
               ),
             ),
@@ -87,20 +65,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: _pickedImage == null
-                    ? ElevatedButton(
-                  onPressed: () {
-                    _pickImage(ImageSource.gallery);
-                  },
-                  child: Icon(
-                    Icons.photo,
-                    color: iconColor,
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    shape: CircleBorder(),
-                    primary: buttonColor,
-                    padding: EdgeInsets.all(16),
-                  ),
-                )
+                    ? createButton(icon: Icons.photo, iconColor: iconColor, buttonColor: buttonColor, onPressed: () => _pickImage(ImageSource.gallery))
                     : Container(),
               ),
             ),
@@ -112,15 +77,8 @@ class _ScannerScreenState extends State<ScannerScreen> {
 
   Future<void> _pickImage(ImageSource source) async {
     final pickedImage = await ImagePicker().getImage(source: source);
-
-    setState(() {
-      _pickedImage = pickedImage;
-    });
+    setState(() => _pickedImage = pickedImage);
   }
 
-  void _deleteImage() {
-    setState(() {
-      _pickedImage = null;
-    });
-  }
+  void _deleteImage() => setState(() => _pickedImage = null);
 }

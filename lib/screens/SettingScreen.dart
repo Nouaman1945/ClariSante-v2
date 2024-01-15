@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../utils/app_state.dart'; // Import the AppState class
+import '../utils/app_state.dart';
 
 class SettingsScreen extends StatefulWidget {
   @override
@@ -14,7 +14,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Settings'),
+        title: Text('Settings', style: TextStyle(fontFamily: 'Roboto', fontSize: 24, color: Colors.white)),
+        backgroundColor: Color(0xFFFC7B32), // Main color of the app
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import './ScannerScreen.dart';
-import './PillsAllertScreen.dart';
+import 'Pills_Reminder/PillsReminderScreen.dart'; // Updated import path
 import './DoctorsScreen.dart';
 import './PharmaciesScreen.dart';
-import './SettingScreen.dart'; // Import the new screen
+import './SettingScreen.dart';
 
 class HomeScreen extends StatefulWidget {
   @override
@@ -13,43 +13,27 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 0;
 
-  final List<Widget> _screens = [
-    ScannerScreen(),
-    PillsAlertScreen(),
-    DoctorsScreen(),
-    PharmaciesScreen(),
-    SettingsScreen(), // Add the SettingsScreen to the list
-  ];
+  final Map<Widget, Map<String, dynamic>> _screens = {
+    ScannerScreen(): {'icon': Icons.camera, 'label': 'Scanner'},
+    PillsReminderScreen(): {'icon': Icons.alarm, 'label': 'Pills Alert'},
+    DoctorsScreen(): {'icon': Icons.person, 'label': 'Doctors'},
+    PharmaciesScreen(): {'icon': Icons.local_pharmacy, 'label': 'Pharmacies'},
+    SettingsScreen(): {'icon': Icons.settings, 'label': 'Settings'},
+  };
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: _screens[_currentIndex],
+      body: _screens.keys.elementAt(_currentIndex),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _currentIndex,
         type: BottomNavigationBarType.fixed,
-        items: [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.camera),
-            label: 'Scanner',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.alarm),
-            label: 'Pills Alert',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person),
-            label: 'Doctors',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.local_pharmacy),
-            label: 'Pharmacies',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.settings), // Add a settings icon
-            label: 'Settings',
-          ),
-        ],
+        items: _screens.entries.map((entry) {
+          return BottomNavigationBarItem(
+            icon: Icon(entry.value['icon']),
+            label: entry.value['label'],
+          );
+        }).toList(),
         onTap: (index) {
           setState(() {
             _currentIndex = index;
