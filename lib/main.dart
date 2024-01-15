@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:projectt/screens/Onboarding.dart';
 import 'package:provider/provider.dart';
-import './screens/HomeScreen.dart';
 import './utils/app_state.dart'; // Import the AppState class
 
 void main() {
@@ -18,6 +18,7 @@ class MyApp extends StatelessWidget {
     return Consumer<AppState>(
       builder: (context, appState, _) {
         return MaterialApp(
+          debugShowCheckedModeBanner: false,
           theme: appState.themeData,
           locale: appState.appLocale,
           supportedLocales: [
@@ -32,7 +33,7 @@ class MyApp extends StatelessWidget {
             DefaultMaterialLocalizations.delegate,
             DefaultWidgetsLocalizations.delegate,
           ],
-          home: HomeScreen(),
+          home: Onboarding(),
         );
       },
     );
