@@ -75,7 +75,7 @@ class Onboarding extends StatelessWidget {
                           ),
                         ),
                         style: ElevatedButton.styleFrom(
-                          primary: Color(0xFFFC7B32),
+                          backgroundColor: Color(0xFFFC7B32),
                           elevation: 0,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                         ),

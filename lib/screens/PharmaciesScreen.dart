@@ -40,7 +40,7 @@ class _PharmaciesScreenState extends State<PharmaciesScreen> {
                     },
                     child: Text('Near Me', style: TextStyle(color: textColor)),
                     style: ElevatedButton.styleFrom(
-                      primary: Color(0xFFFC7B32), // Main color of the app
+                      backgroundColor: Color(0xFFFC7B32), // Main color of the app
                     ),
                   ),
                   ElevatedButton(
@@ -49,7 +49,7 @@ class _PharmaciesScreenState extends State<PharmaciesScreen> {
                     },
                     child: Text('24/7', style: TextStyle(color: textColor)),
                     style: ElevatedButton.styleFrom(
-                      primary: Color(0xFFFC7B32), // Main color of the app
+                      backgroundColor: Color(0xFFFC7B32), // Main color of the app
                     ),
                   ),
                 ],
@@ -77,7 +77,7 @@ class _PharmaciesScreenState extends State<PharmaciesScreen> {
                         },
                         child: Text('Open', style: TextStyle(color: textColor)),
                         style: ElevatedButton.styleFrom(
-                          primary: Color(0xFFFC7B32), // Main color of the app
+                          backgroundColor: Color(0xFFFC7B32), // Main color of the app
                         ),
                       ),
                     ),

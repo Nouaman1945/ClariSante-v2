@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:gallery_picker/gallery_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import 'dart:io';
-import 'package:provider/provider.dart';
+import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import '../utils/app_state.dart';
+import 'package:provider/provider.dart';
 
 class ScannerScreen extends StatefulWidget {
   @override
@@ -11,18 +13,15 @@ class ScannerScreen extends StatefulWidget {
 
 class _ScannerScreenState extends State<ScannerScreen> {
   PickedFile? _pickedImage;
+  String _extractedText = '';
+  File? _selectedMedia; // Déclaration de la variable pour conserver l'image sélectionnée
 
-  Color getBackgroundColor(AppState appState) => appState.themeData == ThemeData.dark() ? Colors.white : Colors.black26;
-  Color getButtonColor(AppState appState) => appState.themeData == ThemeData.dark() ? Colors.deepOrange : Colors.amber[100] ?? Colors.grey;
-  Color getIconColor(AppState appState) => appState.themeData == ThemeData.dark() ? Colors.amber[100] ?? Colors.grey : Colors.deepOrange;
-
-  FloatingActionButton createButton({required IconData icon, required Color iconColor, required Color buttonColor, required VoidCallback onPressed}) {
-    return FloatingActionButton(
-      onPressed: onPressed,
-      child: Icon(icon, color: iconColor),
-      backgroundColor: buttonColor,
-    );
-  }
+  Color getBackgroundColor(AppState appState) =>
+      appState.themeData == ThemeData.dark() ? Colors.white : Colors.black26;
+  Color getButtonColor(AppState appState) =>
+      appState.themeData == ThemeData.dark() ? Colors.deepOrange : Colors.amber[100] ?? Colors.grey;
+  Color getIconColor(AppState appState) =>
+      appState.themeData == ThemeData.dark() ? Colors.amber[100] ?? Colors.grey : Colors.deepOrange;
 
   @override
   Widget build(BuildContext context) {
@@ -36,49 +35,82 @@ class _ScannerScreenState extends State<ScannerScreen> {
         title: Text('Scanner', style: TextStyle(fontFamily: 'Roboto', fontSize: 24, color: Colors.white)),
         backgroundColor: Colors.deepOrange,
       ),
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topRight,
-            end: Alignment.bottomLeft,
-            colors: [Colors.blue, Colors.red],
-          ),
-        ),
-        child: Stack(
-          children: [
-            Center(
-              child: _pickedImage != null
-                  ? Image.file(File(_pickedImage!.path), fit: BoxFit.cover, width: double.infinity, height: double.infinity)
-                  : createButton(icon: Icons.camera_alt, iconColor: iconColor, buttonColor: buttonColor, onPressed: () => _pickImage(ImageSource.camera)),
-            ),
-            Align(
-              alignment: Alignment.topLeft,
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: _pickedImage != null
-                    ? createButton(icon: Icons.close, iconColor: Colors.white, buttonColor: Colors.red, onPressed: _deleteImage)
-                    : Container(),
-              ),
-            ),
-            Align(
-              alignment: Alignment.bottomRight,
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: _pickedImage == null
-                    ? createButton(icon: Icons.photo, iconColor: iconColor, buttonColor: buttonColor, onPressed: () => _pickImage(ImageSource.gallery))
-                    : Container(),
-              ),
-            ),
-          ],
+      body: _buildUI(),
+
+      floatingActionButton: FloatingActionButton(
+        onPressed: () async {
+          List<MediaFile>? media = await GalleryPicker.pickMedia(context: context, singleMedia: true);
+
+          if (media != null && media.isNotEmpty) {
+            var data = await media.first.getFile();
+            setState(() {
+              _selectedMedia = data; // Conserver la référence de l'image sélectionnée
+            });
+          }
+        },
+        child: const Icon(
+          Icons.add,
         ),
       ),
     );
   }
 
-  Future<void> _pickImage(ImageSource source) async {
-    final pickedImage = await ImagePicker().getImage(source: source);
-    setState(() => _pickedImage = pickedImage);
+  Widget _buildUI() {
+    return Column(
+      mainAxisSize: MainAxisSize.max,
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        if (_selectedMedia == null)
+          const Center(
+            child: Text("Pick an image for text recognition"),
+          )
+        else
+          Center(
+            child: Image.file(
+              _selectedMedia!,
+              width: 200,
+            ),
+          ),
+        _extractTextView(),
+      ],
+    );
   }
 
-  void _deleteImage() => setState(() => _pickedImage = null);
+  Widget _extractTextView() {
+    if (_selectedMedia == null) {
+      return const Center(
+        child: Text("No result"),
+      );
+    }
+
+    return FutureBuilder<String?>(
+      future: _extractText(_selectedMedia!), // Utiliser _selectedMedia ici
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        } else if (snapshot.hasError) {
+          return const Center(child: Text("Error extracting text"));
+        } else {
+          return Center(
+            child: Text(
+              snapshot.data ?? "",
+              style: const TextStyle(
+                fontSize: 25,
+              ),
+            ),
+          );
+        }
+      },
+    );
+  }
+
+  Future<String?> _extractText(File file) async {
+    final textRecognizer = TextRecognizer(script: TextRecognitionScript.latin);
+    final InputImage inputImage = InputImage.fromFile(file);
+    final RecognizedText recognizedText = await textRecognizer.processImage(inputImage);
+    String text = recognizedText.text;
+    textRecognizer.close();
+    return text;
+  }
 }
