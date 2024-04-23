@@ -14,7 +14,7 @@ class _HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 0;
 
   final Map<Widget, Map<String, dynamic>> _screens = {
-    ScannerScreen(): {'icon': Icons.camera, 'label': 'Scanner'},
+    TextScanner(): {'icon': Icons.camera, 'label': 'Scanner'},
     PillsReminderScreen(): {'icon': Icons.alarm, 'label': 'Pills Alert'},
     DoctorsScreen(): {'icon': Icons.person, 'label': 'Doctors'},
     PharmaciesScreen(): {'icon': Icons.local_pharmacy, 'label': 'Pharmacies'},

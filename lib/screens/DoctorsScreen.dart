@@ -22,7 +22,7 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Doctors in My City', style: TextStyle(fontFamily: 'Roboto', fontSize: 24, color: Colors.white)),
+        title: Text('Doctors in My City', style: TextStyle(fontFamily: 'Roboto', fontSize: 24, color: Colors.black)),
         backgroundColor: Color(0xFFFC7B32), // Main color of the app
       ),
       body: Padding(

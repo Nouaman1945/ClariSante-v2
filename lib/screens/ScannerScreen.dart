@@ -1,116 +1,188 @@
-import 'package:flutter/material.dart';
-import 'package:gallery_picker/gallery_picker.dart';
-import 'package:image_picker/image_picker.dart';
 import 'dart:io';
+import 'package:camera/camera.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
-import '../utils/app_state.dart';
-import 'package:provider/provider.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:permission_handler/permission_handler.dart';
 
-class ScannerScreen extends StatefulWidget {
+import 'ResultScreen.dart';
+
+class TextScanner extends StatefulWidget {
+  const TextScanner({Key? key}) : super(key: key);
+
   @override
-  _ScannerScreenState createState() => _ScannerScreenState();
+  State<TextScanner> createState() => _TextScannerState();
 }
 
-class _ScannerScreenState extends State<ScannerScreen> {
-  PickedFile? _pickedImage;
-  String _extractedText = '';
-  File? _selectedMedia; // Déclaration de la variable pour conserver l'image sélectionnée
+class _TextScannerState extends State<TextScanner> with WidgetsBindingObserver {
+  late final Future<void> future;
+  CameraController? cameraController;
+  final textRecogniser = TextRecognizer();
+  final ImagePicker imagePicker = ImagePicker();
+  bool isPermissionGranted = false;
 
-  Color getBackgroundColor(AppState appState) =>
-      appState.themeData == ThemeData.dark() ? Colors.white : Colors.black26;
-  Color getButtonColor(AppState appState) =>
-      appState.themeData == ThemeData.dark() ? Colors.deepOrange : Colors.amber[100] ?? Colors.grey;
-  Color getIconColor(AppState appState) =>
-      appState.themeData == ThemeData.dark() ? Colors.amber[100] ?? Colors.grey : Colors.deepOrange;
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    future = requestCameraPermission();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    stopCamera();
+    textRecogniser.close();
+    super.dispose();
+  }
+
+  Future<void> requestCameraPermission() async {
+    final status = await Permission.camera.request();
+    setState(() {
+      isPermissionGranted = (status == PermissionStatus.granted);
+    });
+  }
+
+  Future<void> chooseImageFromGallery() async {
+    final pickedFile = await imagePicker.pickImage(source: ImageSource.gallery);
+    if (pickedFile == null) {
+      return;
+    }
+
+    final file = File(pickedFile.path);
+    final inputImage = InputImage.fromFile(file);
+    final recognizerText = await textRecogniser.processImage(inputImage);
+
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => ResultScreen(text: recognizerText.text),
+      ),
+    );
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (cameraController == null || !cameraController!.value.isInitialized) {
+      return;
+    }
+
+    if (state == AppLifecycleState.inactive) {
+      stopCamera();
+    } else if (state == AppLifecycleState.resumed) {
+      startCamera();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    var appState = Provider.of<AppState>(context);
-    Color backgroundColor = getBackgroundColor(appState);
-    Color buttonColor = getButtonColor(appState);
-    Color iconColor = getIconColor(appState);
-
     return Scaffold(
       appBar: AppBar(
-        title: Text('Scanner', style: TextStyle(fontFamily: 'Roboto', fontSize: 24, color: Colors.white)),
-        backgroundColor: Colors.deepOrange,
+        title: Text('Scanner'),
+        backgroundColor: Color(0xFFFC7B32),
       ),
-      body: _buildUI(),
+      body: isPermissionGranted
+          ? Column(
+        children: [
+          Expanded(
+            child: FutureBuilder<List<CameraDescription>>(
+              future: availableCameras(),
+              builder: (context, snapshot) {
+                if (snapshot.hasData) {
+                  initCameraController(snapshot.data!);
+                  return Center(
+                    child: CameraPreview(cameraController!),
+                  );
+                } else {
+                  return const LinearProgressIndicator();
+                }
+              },
+            ),
+          ),
+          ElevatedButton(
+            onPressed: scanImage,
+            child: Text('Scanner'),
+            style: ElevatedButton.styleFrom(
+              foregroundColor: Colors.white, backgroundColor: Color(0xFFFC7B32),    // Couleur du texte
+            ),
+          ),
 
-      floatingActionButton: FloatingActionButton(
-        onPressed: () async {
-          List<MediaFile>? media = await GalleryPicker.pickMedia(context: context, singleMedia: true);
+          ElevatedButton(
+            onPressed: chooseImageFromGallery,
+            child: Text('Scan Text from Gallery'),
+            style: ElevatedButton.styleFrom(
+              foregroundColor: Colors.white, backgroundColor: Color(0xFFFC7B32),    // Couleur du texte
+            ),
+          ),
 
-          if (media != null && media.isNotEmpty) {
-            var data = await media.first.getFile();
-            setState(() {
-              _selectedMedia = data; // Conserver la référence de l'image sélectionnée
-            });
-          }
-        },
-        child: const Icon(
-          Icons.add,
+        ],
+      )
+          : Center(
+        child: Text(
+          'Camera Permission Denied. Please grant camera permission in settings.',
         ),
       ),
     );
   }
 
-  Widget _buildUI() {
-    return Column(
-      mainAxisSize: MainAxisSize.max,
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        if (_selectedMedia == null)
-          const Center(
-            child: Text("Pick an image for text recognition"),
-          )
-        else
-          Center(
-            child: Image.file(
-              _selectedMedia!,
-              width: 200,
-            ),
-          ),
-        _extractTextView(),
-      ],
-    );
-  }
-
-  Widget _extractTextView() {
-    if (_selectedMedia == null) {
-      return const Center(
-        child: Text("No result"),
-      );
+  void initCameraController(List<CameraDescription> cameras) {
+    if (cameraController != null) {
+      return;
     }
 
-    return FutureBuilder<String?>(
-      future: _extractText(_selectedMedia!), // Utiliser _selectedMedia ici
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
-        } else if (snapshot.hasError) {
-          return const Center(child: Text("Error extracting text"));
-        } else {
-          return Center(
-            child: Text(
-              snapshot.data ?? "",
-              style: const TextStyle(
-                fontSize: 25,
-              ),
-            ),
-          );
-        }
-      },
-    );
+    CameraDescription? camera;
+    for (var i = 0; i < cameras.length; i++) {
+      final CameraDescription current = cameras[i];
+      if (current.lensDirection == CameraLensDirection.back) {
+        camera = current;
+        break;
+      }
+    }
+
+    if (camera != null) {
+      cameraSelected(camera);
+    }
   }
 
-  Future<String?> _extractText(File file) async {
-    final textRecognizer = TextRecognizer(script: TextRecognitionScript.latin);
-    final InputImage inputImage = InputImage.fromFile(file);
-    final RecognizedText recognizedText = await textRecognizer.processImage(inputImage);
-    String text = recognizedText.text;
-    textRecognizer.close();
-    return text;
+  Future<void> cameraSelected(CameraDescription camera) async {
+    cameraController =
+        CameraController(camera, ResolutionPreset.max, enableAudio: false);
+    await cameraController?.initialize();
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  void startCamera() {
+    if (cameraController != null) {
+      cameraSelected(cameraController!.description);
+    }
+  }
+
+  void stopCamera() {
+    cameraController?.dispose();
+  }
+
+  Future<void> scanImage() async {
+    if (cameraController == null) {
+      return;
+    }
+
+    try {
+      final pictureFile = await cameraController!.takePicture();
+      final file = File(pictureFile.path);
+      final inputImage = InputImage.fromFile(file);
+      final recognizerText = await textRecogniser.processImage(inputImage);
+
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (context) => ResultScreen(text: recognizerText.text),
+        ),
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('An error occurred when scanning text')),
+      );
+    }
   }
 }
