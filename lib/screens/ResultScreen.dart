@@ -1,32 +1,55 @@
 import 'package:flutter/material.dart';
 
 class ResultScreen extends StatelessWidget {
-  final String text; // The text obtained from the scan
-  final String medicineInfo; // Information about the scanned medicine, if available
+  final Map<String, String>? medicamentInfo; // Les détails du médicament
 
-  ResultScreen({required this.text, this.medicineInfo = ''});
+  ResultScreen({this.medicamentInfo});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Scan Results'),
+        title: Text('Détails du médicament'),
+          backgroundColor: Color(0xFFFC7B32)
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
-        child: Column(
+        child: medicamentInfo != null
+            ? Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Scanned Text:', style: TextStyle(fontWeight: FontWeight.bold)),
-            Text(text),
-            SizedBox(height: 20),
-            if (medicineInfo.isNotEmpty) ...[
-              Text('Medicine Information:', style: TextStyle(fontWeight: FontWeight.bold)),
-              Text(medicineInfo),
-            ] else ...[
-              Text('No additional information found for this text.')
-            ],
+            Card(
+              elevation: 5, // Ajoute une ombre
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Nom du médicament : ${medicamentInfo?["MedNom"] ?? "Non disponible"}', // Afficher le nom ou un message par défaut
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    SizedBox(height: 10),
+                    Text(
+                      'Description : ${medicamentInfo?["description"] ?? "Non disponible"}',
+                      style: TextStyle(fontSize: 18),
+                    ),
+                    SizedBox(height: 10),
+                    Text(
+                      'Dosage : ${medicamentInfo?["dosage"] ?? "Non disponible"}',
+                      style: TextStyle(fontSize: 18),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ],
+        )
+            : Center(
+          child: Text('Aucun médicament trouvé.'),
         ),
       ),
     );

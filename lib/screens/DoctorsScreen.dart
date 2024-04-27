@@ -1,5 +1,19 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
-import '../models/Doctor.dart';
+import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';  // Importation pour lancer des URLs
+import '../models/Doctor.dart';  // Assurez-vous que le modèle Doctor est correctement importé
+
+Future<void> _openInMaps(String address) async {
+  final Uri mapUri = Uri.parse('https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent(address)}');
+
+  if (await canLaunchUrl(mapUri)) {
+    await launchUrl(mapUri);
+  } else {
+    print('Could not open the map with the address');
+  }
+}
+
 
 class DoctorsScreen extends StatefulWidget {
   @override
@@ -7,108 +21,136 @@ class DoctorsScreen extends StatefulWidget {
 }
 
 class _DoctorsScreenState extends State<DoctorsScreen> {
-  List<Doctor> doctors = [
-    Doctor(name: 'Doctor 1', specialty: 'Generalist', address: '123 Main St', phoneNumber: '1234567890'),
-    Doctor(name: 'Doctor 2', specialty: 'Orthopedist', address: '456 Maple Ave', phoneNumber: '1234567890'),
-    Doctor(name: 'Doctor 3', specialty: 'Dentist', address: '789 Oak Dr', phoneNumber: '1234567890'),
-    // Add more doctors as needed
-  ];
+  String? userCity;
+  final TextEditingController _cityController = TextEditingController();
 
-  Map<String, bool> expandedSpecialties = {};
+  Future<List<Doctor>> _loadDoctors() async {
+    try {
+      final String jsonString = await rootBundle.loadString('assets/doctores.json');
+      final List<dynamic> jsonList = jsonDecode(jsonString);
+      List<Doctor> doctors = jsonList.map((json) => Doctor.fromJson(json)).toList();
+
+      if (userCity != null) {
+        String normalizedUserCity = userCity!.trim().toLowerCase();
+        return doctors.where((doctor) => doctor.city.trim().toLowerCase() == normalizedUserCity).toList();
+      }
+
+      return doctors;
+    } catch (e) {
+      print("Error loading doctors: $e");
+      return [];
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    var specialties = doctors.map((doctor) => doctor.specialty).toSet().toList();
-
     return Scaffold(
       appBar: AppBar(
-        title: Text('Doctors in My City', style: TextStyle(fontFamily: 'Roboto', fontSize: 24, color: Colors.black)),
-        backgroundColor: Color(0xFFFC7B32), // Main color of the app
+        title: Text(
+          userCity == null ? 'Enter Your City' : 'Doctors in ${userCity}',
+          style: TextStyle(fontFamily: 'Roboto', fontSize: 24, color: Colors.black),
+        ),
+        backgroundColor: Color(0xFFFC7B32),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(8.0),
+      body: userCity == null
+          ? Center(
         child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text('Total doctors: ${doctors.length}', style: TextStyle(fontSize: 18)),
-            ListView.builder(
-              shrinkWrap: true,
-              itemCount: specialties.length,
-              itemBuilder: (context, index) {
-                var specialty = specialties[index];
-                var doctorsInSpecialty = doctors.where((doctor) => doctor.specialty == specialty).toList();
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+              child: TextField(
+                controller: _cityController,
+                decoration: InputDecoration(
+                  labelText: 'Enter your city',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Color(0xFFFC7B32), // Main color of the app
+              ),
+              onPressed: () {
+                setState(() => userCity = _cityController.text);
+              },
+              child: Text('Valider',style: TextStyle(color: Colors.black)),
+            ),
 
-                return Card(
-                  margin: const EdgeInsets.symmetric(vertical: 4.0), // Add a vertical gap between each type
-                  child: Container(
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      border: Border.all(color: Colors.black),
-                      borderRadius: BorderRadius.circular(8.0), // Add a border radius
-                    ),
-                    child: Column(
-                      children: [
-                        ListTile(
-                          title: Text('$specialty (${doctorsInSpecialty.length})',
-                              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                          ),
-                          trailing: Icon(Icons.arrow_drop_down),
+          ],
+        ),
+      )
+          : FutureBuilder<List<Doctor>>(
+        future: _loadDoctors(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return Center(child: CircularProgressIndicator());
+          } else if (snapshot.hasError) {
+            return Center(child: Text('An error occurred while loading doctors'));
+          } else if (snapshot.hasData) {
+            var doctors = snapshot.data!;
+            if (doctors.isNotEmpty) {
+              var specialties = doctors.map((doctor) => doctor.specialty).toSet().toList();
+
+              return ListView.builder(
+                itemCount: specialties.length,
+                itemBuilder: (context, index) {
+                  var specialty = specialties[index];
+                  var doctorsInSpecialty = doctors.where((doctor) => doctor.specialty == specialty).toList();
+
+                  return Card(
+                    margin: const EdgeInsets.symmetric(vertical: 4.0),
+                    child: ExpansionTile(
+                      title: Text('$specialty (${doctorsInSpecialty.length})',
+                          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                      children: doctorsInSpecialty.map((doctor) {
+                        return ListTile(
+                          title: Text('${doctor.name} ${doctor.fullName}',
+                              style: TextStyle(fontSize: 22)),
+                          subtitle: Text('${doctor.specialty} - ${doctor.address}, ${doctor.city}'),
                           onTap: () {
-                            setState(() {
-                              expandedSpecialties[specialty] = !(expandedSpecialties[specialty] ?? false);
-                            });
-                          },
-                        ),
-                        if (expandedSpecialties[specialty] ?? false)
-                          ...doctorsInSpecialty.map((doctor) {
-                            return ListTile(
-                              title: Text(doctor.name, style: TextStyle(fontSize: 16)),
-                              subtitle: Text(doctor.address, style: TextStyle(fontSize: 14)),
-                              onTap: () {
-                                showDialog(
-                                  context: context,
-                                  builder: (context) {
-                                    return AlertDialog(
-                                      contentPadding: const EdgeInsets.all(16.0), // Adjust the padding
-                                      title: Text(doctor.name, style: TextStyle(fontSize: 18)),
-                                      content: Column(
-                                        mainAxisSize: MainAxisSize.min, // Make the column smaller
-                                        mainAxisAlignment: MainAxisAlignment.spaceAround, // Evenly distribute the space
+                            showDialog(
+                              context: context,
+                              builder: (context) {
+                                return AlertDialog(
+                                  title: Text('${doctor.name}  ${doctor.fullName}'),
+                                  content: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text('Address: ${doctor.address}'),
+                                      Text('City: ${doctor.city}'),
+                                      Text('Specialty: ${doctor.specialty}'),
+                                      Row(
+
                                         children: [
-                                          Text('Address: ${doctor.address}', style: TextStyle(fontSize: 16)),
-                                          Text('Phone number: ${doctor.phoneNumber}', style: TextStyle(fontSize: 16)),
-                                          Row(
-                                            mainAxisAlignment: MainAxisAlignment.spaceAround, // Evenly distribute the space
-                                            children: [
-                                              TextButton(
-                                                onPressed: () {
-                                                  // Add the logic to open Google Maps here
-                                                },
-                                                child: Text('Open in Maps', style: TextStyle(fontSize: 16)),
-                                              ),
-                                              TextButton(
-                                                onPressed: () {
-                                                  // Add the logic to open the phone dialer here
-                                                },
-                                                child: Text('Call', style: TextStyle(fontSize: 16)),
-                                              ),
-                                            ],
+                                          TextButton(
+                                            onPressed: () {
+                                              _openInMaps(doctor.address);  // Utilisez l'adresse du médecin pour ouvrir Google Maps
+                                            },
+                                            child: Text('Open in Maps'),
                                           ),
+
                                         ],
                                       ),
-                                    );
-                                  },
+                                    ],
+                                  ),
                                 );
                               },
                             );
-                          }).toList(),
-                      ],
+                          },
+                        );
+                      }).toList(),
                     ),
-                  ),
-                );
-              },
-            ),
-          ],
-        ),
+                  );
+                },
+              );
+            }
+
+            return Center(child: Text('No doctors found in ${userCity}'));
+          }
+
+          return Center(child: Text('No data available'));
+        },
       ),
     );
   }
