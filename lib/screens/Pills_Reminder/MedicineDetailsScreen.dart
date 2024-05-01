@@ -8,6 +8,21 @@ class MedicineDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Medicine Details'),
+        backgroundColor: Color(0xFFFC7B32),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: ListView(
+          children: _buildDetails(),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _buildDetails() {
     final details = {
       'Medicine Name': medicine.medicineName,
       'Dosage': medicine.dosage,
@@ -20,18 +35,7 @@ class MedicineDetailsScreen extends StatelessWidget {
       if (medicine.reminderTime != null) 'Reminder Time': _formatTime(medicine.reminderTime!),
     };
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('Medicine Details'),
-        backgroundColor: Color(0xFFFC7B32),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: ListView(
-          children: details.entries.map((entry) => _buildDetail(entry.key, entry.value)).toList(),
-        ),
-      ),
-    );
+    return details.entries.map((entry) => _buildDetail(entry.key, entry.value)).toList();
   }
 
   Widget _buildDetail(String label, String value) {

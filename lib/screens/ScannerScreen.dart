@@ -8,6 +8,8 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:flutter/services.dart'; // Pour charger des ressources comme le fichier JSON
 
 import 'ResultScreen.dart'; // Importer la classe pour afficher les résultats
+const appPrimaryColor = Color(0xFFFC7B32);
+
 
 class TextScanner extends StatefulWidget {
   const TextScanner({Key? key}) : super(key: key);
@@ -204,7 +206,7 @@ class _TextScannerState extends State<TextScanner> with WidgetsBindingObserver {
     return Scaffold(
       appBar: AppBar(
         title: Text('Scanner'),
-        backgroundColor: Color(0xFFFC7B32), // Couleur de l'interface utilisateur
+        backgroundColor: appPrimaryColor, // Couleur de l'interface utilisateur
       ),
       body: isPermissionGranted
           ? Column(
@@ -229,7 +231,7 @@ class _TextScannerState extends State<TextScanner> with WidgetsBindingObserver {
             child: Text('Scanner avec la caméra'),
             style: ElevatedButton.styleFrom(
               foregroundColor: Colors.white,
-              backgroundColor: Color(0xFFFC7B32), // Couleur du texte
+                backgroundColor: appPrimaryColor, // Couleur du texte
             ),
           ),
           ElevatedButton(
@@ -237,7 +239,7 @@ class _TextScannerState extends State<TextScanner> with WidgetsBindingObserver {
             child: Text('Scanner depuis la galerie'),
             style: ElevatedButton.styleFrom(
               foregroundColor: Colors.white,
-              backgroundColor: Color(0xFFFC7B32), // Couleur du texte
+                backgroundColor: appPrimaryColor, // Couleur du texte
             ),
           ),
         ],
