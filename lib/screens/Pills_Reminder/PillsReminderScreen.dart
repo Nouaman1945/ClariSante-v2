@@ -16,8 +16,18 @@ class _PillsReminderScreenState extends State<PillsReminderScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Pills Reminders'),
-        backgroundColor: Color(0xFFFC7B32),
+        title: Text('Pills Reminders',style: TextStyle(color: Colors.white),),
+        flexibleSpace: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Colors.indigo, Colors.cyan], // Les couleurs du dégradé
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+          ),
+        ),
+
+
         actions: [
           Padding(
             padding: const EdgeInsets.all(8.0),
@@ -123,7 +133,7 @@ class _PillsReminderScreenState extends State<PillsReminderScreen> {
           );
         },
         child: Icon(Icons.add),
-        backgroundColor: Color(0xFFFC7B32),
+        backgroundColor: Colors.cyan,
       ),
     );
   }

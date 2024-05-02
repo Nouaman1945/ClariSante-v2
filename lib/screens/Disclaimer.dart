@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '/screens/HomeScreen.dart';
 
@@ -22,30 +23,29 @@ class _DisclaimerState extends State<Disclaimer> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(Icons.warning_amber, color: Colors.red),
-                SizedBox(
-                  width: 10,
-                ),
-                Text(
-                  'DISCLAIMER',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.red,
+                SizedBox(width: 10),
+                Flexible(
+                  child: Text(
+                    'CLAUSE DE NON-RESPONSABILITÉ',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.red,
+                    ),
+
                   ),
                 ),
-                SizedBox(
-                  width: 10,
-                ),
+                SizedBox(width: 10),
                 Icon(Icons.warning_amber, color: Colors.red),
               ],
             ),
             SizedBox(
-              height: 30,
+              height: 18,
             ),
             Text(
-              'Warning :',
+              'Avertissement :',
               style: TextStyle(
-                fontSize: 24,
+                fontSize: 20,
                 fontWeight: FontWeight.w500,
                 color: Colors.red,
               ),
@@ -55,13 +55,13 @@ class _DisclaimerState extends State<Disclaimer> {
               height: 15,
             ),
             Text(
-              'The medicine information given in the\n'
-                  'app may or may not be accurate so do\n'
-                  'not take any medicine on the basis of\n'
-                  'given information. Must consult with\n'
-                  'doctor before consuming any medicine.',
+              'Les informations sur le médicament fournies dans le\n'
+                  'l application peut être exacte ou non, alors faites-le\n'
+                  'ne prendre aucun médicament sur la base de\n'
+                  'donné des informations. Doit consulter\n'
+                  'médecin avant de consommer un médicament.',
               style: TextStyle(
-                fontSize: 14,
+                fontSize: 12,
                 fontWeight: FontWeight.w500,
                 color: Colors.red,
               ),
@@ -71,9 +71,9 @@ class _DisclaimerState extends State<Disclaimer> {
               height: 30,
             ),
             Text(
-              'APPLICATION DISCLAIMER',
+              'AVIS DE NON-RESPONSABILITÉ',
               style: TextStyle(
-                fontSize: 24,
+                fontSize: 20,
                 fontWeight: FontWeight.bold,
               ),
               textAlign: TextAlign.center,
@@ -82,15 +82,21 @@ class _DisclaimerState extends State<Disclaimer> {
               height: 15,
             ),
             Text(
-              'Lorem Ipsum is simply dummy text of the\n printing and typesetting industry. Lorem\n Ipsum has been the industry\'s standard\n dummy text ever since the 1500s, when an\n unknown printer took a galley of type and\n scrambled it to make a type specimen\n book. It has survived not only five\n centuries, but also the leap into electronic\n typesetting, remaining essentially\n unchanged. It was popularised in the 1960s\n with the release of Letraset sheets\n containing Lorem Ipsum passages, and\n more recently with desktop publishing\n software like Aldus PageMaker including\n versions of Lorem Ipsum.',
+              'Veuillez lire attentivement cet avis de non-responsabilité avant d utiliser l application de scanne de médicaments.'
+                  '\n L application de scanne de médicaments est conçue pour vous aider à identifier les médicaments en scannant leur code-barres ou en saisissant leur nom. '
+                  'Elle ne doit pas être utilisée comme un substitut à l avis d un professionnel de la santé.\n Les informations '
+                  'fournies par l application de scanne de médicaments sont à titre informatif uniquement et ne doivent pas être considérées comme des conseils médicaux.'
+                  '\'Il est important de toujours consulter un professionnel de la santé avant de prendre un médicament, quel que soit le médicament.'
+                  '\n L application de scanne de médicaments ne peut pas garantir l exactitude des informations qu elle fournit. '
+                  'Les informations sur les médicaments peuvent changer au fil du temps et il est possible que l application ne soit pas à jour.',
               style: TextStyle(
-                fontSize: 14,
+                fontSize: 12,
                 fontWeight: FontWeight.w500,
               ),
               textAlign: TextAlign.center,
             ),
             SizedBox(
-              height: 30,
+              height: 20,
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -105,9 +111,9 @@ class _DisclaimerState extends State<Disclaimer> {
                   activeColor: Colors.green,
                 ),
                 Text(
-                  'I have read all the information and agree.',
+                  'J\'ai lu toutes les informations et je suis d accord',
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: 12,
                     fontWeight: FontWeight.w500,
                     color: Colors.green,
                   ),
@@ -115,7 +121,7 @@ class _DisclaimerState extends State<Disclaimer> {
               ],
             ),
             SizedBox(
-              height: 10,
+              height: 5,
             ),
             SizedBox(
               height: 53,
@@ -130,14 +136,16 @@ class _DisclaimerState extends State<Disclaimer> {
                 }
                     : null, // Disable the button if checkbox is not checked
                 child: Text(
-                  'Get Started',
+                  'Commencer',
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
+
+                    color: Colors.white
                   ),
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Color(0xFFFC7B32),
+                  backgroundColor: Colors.indigo,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10)),
