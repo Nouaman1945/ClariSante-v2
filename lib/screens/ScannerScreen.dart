@@ -61,7 +61,11 @@ class _TextScannerState extends State<TextScanner> with WidgetsBindingObserver {
         return {
           'MedNom': med["MedNom"] ?? 'Pas de nom',
           'description': med["Description"] ?? 'Pas de description',
-          'dosage': med["Dosage"] ?? 'Pas de dosage'
+          'dosage': med["Dosage"] ?? 'Pas de dosage',
+
+          'MedNomArb': med["MedNomArb"] ?? 'Pas de nom',
+          'DéscriptionArb': med["DéscriptionArb"] ?? 'ليس هناك وصف',
+          'dosageArb': med["DosageArb"] ?? 'Pas de dosage'
         };
       }
     }

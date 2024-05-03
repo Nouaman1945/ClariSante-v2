@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart'; // Pour la synthèse vocale
 import 'dart:io'; // Pour utiliser File
@@ -27,12 +29,40 @@ class _ResultScreenState extends State<ResultScreen> {
 
   void _initializeTts() async {
     try {
-      await flutterTts.setLanguage('fr-FR'); // Configurer la langue
       await flutterTts.setVolume(1.0); // Volume maximum
       await flutterTts.setSpeechRate(0.5); // Vitesse normale
       await flutterTts.setPitch(1.0); // Pitch normal
     } catch (e) {
       print("Erreur lors de l'initialisation du TTS : $e"); // Gérer les erreurs
+    }
+  }
+
+  Future<void> readDetailsInFrench() async {
+    await flutterTts.setLanguage('fr-FR'); // Configurer la langue française
+    final description = widget.medicamentInfo?["description"] ?? "Pas de description";
+    final dosage = widget.medicamentInfo?["dosage"] ?? "Pas de dosage";
+
+    final frenchText = "Description : $description. Dosage : $dosage.";
+
+    try {
+      await flutterTts.speak(frenchText); // Lire le texte en français
+    } catch (e) {
+      print("Erreur lors de la synthèse vocale en français : $e");
+    }
+  }
+
+  Future<void> readDetailsInArabic() async {
+    await flutterTts.setLanguage('ar'); // Configurer la langue arabe
+    final medName = widget.medicamentInfo?["MedNomArb"] ?? "غير معروف";
+    final description = widget.medicamentInfo?["DéscriptionArb"] ?? "ليس هناك وصف";
+    final dosage = widget.medicamentInfo?["dosageArb"] ?? "لا يوجد جرعة";
+
+    final arabicText = "اسم الدواء: $medName. الوصف: $description. الجرعة: $dosage.";
+
+    try {
+      await flutterTts.speak(arabicText); // Lire le texte en arabe
+    } catch (e) {
+      print("Erreur lors de la synthèse vocale en arabe : $e");
     }
   }
 
@@ -42,21 +72,20 @@ class _ResultScreenState extends State<ResultScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Result',style:TextStyle(color: Colors.white)),
-          flexibleSpace: Container(
-            decoration: BoxDecoration(
-                gradient: LinearGradient(
-                colors: [Colors.indigo, Colors.cyan], // Les couleurs du dégradé
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                ),
-    ),
+        title: const Text('Résultat', style: TextStyle(color: Colors.white)),
+        flexibleSpace: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Colors.indigo, Colors.cyan], // Les couleurs du dégradé
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
           ),
-        iconTheme: IconThemeData(
-          color: Colors.white, // Change la couleur de la flèche de retour à blanc
+        ),
+        iconTheme: const IconThemeData(
+          color: Colors.white, // Change la couleur de la flèche de retour
         ),
       ),
-
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -81,88 +110,141 @@ class _ResultScreenState extends State<ResultScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 20), // Espacement
+              const SizedBox(height: 20),
             ],
             if (medicamentInfo != null) ...[
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      children: [
-                        Text(
-                          'Nom : ${medicamentInfo?["MedNom"]}',
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        RichText(
-                          text: TextSpan(
-                            children: [
-                              const TextSpan(
-                                text: 'Description : ',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 16,
-                                  color: Colors.black,
-                                ),
-                              ),
-                              TextSpan(
-                                text: medicamentInfo?["description"] ?? '',
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  color: Colors.black,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        RichText(
-                          text: TextSpan(
-                            children: [
-                              const TextSpan(
-                                text: 'Dosage : ',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 16,
-                                  color: Colors.black,
-                                ),
-                              ),
-                              TextSpan(
-                                text: medicamentInfo?["dosage"] ?? '',
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  color: Colors.black,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Nom : ${medicamentInfo?["MedNom"]}',
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
-                  ),
-                  IconButton(
-                    icon: Icon(Icons.volume_up),
-                    color: Colors.indigo, // Change la couleur de l'icône vocale
-                    onPressed: () async {
-                      final description = medicamentInfo?["description"];
-                      final dosage = medicamentInfo?["dosage"];
-                      try {
-                        await flutterTts.speak("Description: $description. Dosage: $dosage.");
-                      } catch (e) {
-                        print("Erreur lors de la synthèse vocale : $e"); // Gérer les erreurs
-                      }
-                    },
-                  ),
-                ],
+                    const SizedBox(height: 10),
+                    RichText(
+                      text: TextSpan(
+                        children: [
+                          const TextSpan(
+                            text: 'Description : ',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                              color: Colors.black,
+                            ),
+                          ),
+                          TextSpan(
+                            text: medicamentInfo?["description"] ?? '',
+                            style: const TextStyle(
+                              fontSize: 16,
+                              color: Colors.black,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    RichText(
+                      text: TextSpan(
+                        children: [
+                          const TextSpan(
+                            text: 'Dosage : ',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize : 16,
+                              color: Colors.black,
+                            ),
+                          ),
+                          TextSpan(
+                            text: medicamentInfo?["dosage"] ?? '',
+                            style: const TextStyle(
+                              fontSize: 16,
+                              color: Colors.black,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.volume_up),
+                      color: Colors.indigo,
+                      onPressed: () async {
+                        await readDetailsInFrench(); // Lire les détails en français
+                      },
+                    ),
+                    const SizedBox(height: 20),
+                    Text(
+                      'اسم الدواء : ${medicamentInfo?["MedNomArb"]}',
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    RichText(
+                      text: TextSpan(
+                        children: [
+                          const TextSpan(
+                            text: 'الوصف : ',
+                            style: TextStyle(
+                              fontWeight:FontWeight.bold,
+                              fontSize : 16,
+                              color: Colors.black,
+                            ),
+                          ),
+                          TextSpan(
+                            text: medicamentInfo?["DéscriptionArb"] ?? '',
+                            style: const TextStyle(
+                              fontSize: 16,
+                              color: Colors.black,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    RichText(
+                      text: TextSpan(
+                        children: [
+                          const TextSpan(
+                            text: 'الجرعة : ',
+                            style: TextStyle(
+                              fontWeight:FontWeight.bold,
+                              fontSize : 16,
+                              color: Colors.black,
+                            ),
+                          ),
+                          TextSpan(
+                            text: medicamentInfo?["dosageArb"] ?? '',
+                            style: TextStyle(
+                              fontSize: 16,
+                              color: Colors.black,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.volume_up),
+                      color: Colors.indigo,
+                      onPressed: () async {
+                        await readDetailsInArabic(); // Lire les détails en arabe
+                      },
+                    ),
+                  ],
+                ),
+
               ),
+
+
             ],
             if (medicamentInfo == null) ...[
               const Text(
                 'Aucun médicament trouvé.',
-                style: const TextStyle(fontSize: 16, color: Colors.cyanAccent),
+                style: const TextStyle(fontSize: 16, color: Colors.red,),
               ),
             ],
           ],
