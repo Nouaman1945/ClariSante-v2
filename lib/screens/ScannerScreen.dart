@@ -6,10 +6,7 @@ import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:flutter/services.dart'; // Pour charger des ressources comme le fichier JSON
-
 import 'ResultScreen.dart'; // Importer la classe pour afficher les résultats
-const appPrimaryColor = Color(0xFFFC7B32);
-
 
 class TextScanner extends StatefulWidget {
   const TextScanner({Key? key}) : super(key: key);
@@ -34,19 +31,23 @@ class _TextScannerState extends State<TextScanner> with WidgetsBindingObserver {
     _loadMedicaments(); // Charger le fichier JSON des médicaments
   }
 
+  Future<void> requestCameraPermission() async {
+    final status = await Permission.camera.request();
+    setState(() => isPermissionGranted = (status == PermissionStatus.granted)); // Mettre à jour l'état de la permission
+  }
+
   void _loadMedicaments() async {
     try {
-      final String jsonString = await rootBundle.loadString('assets/medicaments.json'); // Charger le fichier
+      final String jsonString = await rootBundle.loadString('assets/medicaments.json'); // Charger le fichier JSON
       final List<dynamic> jsonList = jsonDecode(jsonString); // Décoder le JSON
 
-      // Assurez-vous que chaque élément est une carte de chaînes
       medicaments = jsonList.map((item) {
         if (item is Map) {
           return item.map(
-                (key, value) => MapEntry(key.toString(), value.toString()), // Conversion explicite en chaînes
+                (key, value) => MapEntry(key.toString(), value.toString()), // Conversion en chaînes
           );
         } else {
-          throw Exception("L'élément n'est pas une carte de chaînes");
+          throw Exception("L'élément n'est pas un Map de chaînes");
         }
       }).toList();
     } catch (e) {
@@ -54,96 +55,42 @@ class _TextScannerState extends State<TextScanner> with WidgetsBindingObserver {
     }
   }
 
-  // Fonction pour rechercher un médicament dans le texte
   Map<String, String>? _findMedicaments(String text) {
     for (var med in medicaments) {
       if (med.containsKey("MedNom") && text.toLowerCase().contains(med["MedNom"]!.toLowerCase())) {
         return {
           'MedNom': med["MedNom"] ?? 'Pas de nom',
           'description': med["Description"] ?? 'Pas de description',
-          'dosage': med["Dosage"] ?? 'Pas de dosage'
+          'dosage': med["Dosage"] ?? 'Pas de dosage',
+
+          'MedNomArb': med["MedNomArb"] ?? 'Pas de nom',
+          'DéscriptionArb': med["DéscriptionArb"] ?? 'ليس هناك وصف',
+          'dosageArb': med["DosageArb"] ?? 'Pas de dosage'
         };
       }
     }
     return null; // Aucun médicament trouvé
   }
 
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    stopCamera(); // Disposer du contrôleur de la caméra
-    textRecogniser.close(); // Fermer le TextRecognizer
-    super.dispose(); // Appeler le dispose de la classe parente
-  }
-
-  Future<void> requestCameraPermission() async {
-    final status = await Permission.camera.request(); // Demander la permission
-    setState(() {
-      isPermissionGranted = (status == PermissionStatus.granted); // Mettre à jour l'état de la permission
-    });
-  }
-
-  void startCamera() {
-    if (cameraController == null || !cameraController!.value.isInitialized) { // Vérifier l'initialisation
-      return;
-    }
-
-    cameraSelected(cameraController!.description); // Re-initialiser si nécessaire
-  }
-
-  void stopCamera() {
-    if (cameraController != null && cameraController!.value.isInitialized) { // Disposer si le contrôleur est initialisé
-      cameraController!.dispose(); // Disposer du contrôleur
-      cameraController = null; // Mettre à null après disposition
-    }
-  }
-
-  void initCameraController(List<CameraDescription> cameras) {
-    if (cameraController != null) { // Si le contrôleur est déjà initialisé, ne faites rien
-      return;
-    }
-
-    CameraDescription? camera;
-    for (var i = 0; i < cameras.length; i++) {
-      final CameraDescription current = cameras[i];
-      if (current.lensDirection == CameraLensDirection.back) { // Choisir la caméra arrière
-        camera = current;
-        break;
-      }
-    }
-
-    if (camera != null) {
-      cameraSelected(camera); // Initialiser avec la caméra arrière
-    }
-  }
-
-  Future<void> cameraSelected(CameraDescription camera) async {
-    cameraController = CameraController(camera, ResolutionPreset.max, enableAudio: false);
-    await cameraController?.initialize(); // Initialiser le contrôleur
-    if (mounted) {
-      setState(() {}); // Mettre à jour l'état si le contrôleur est prêt
-    }
-  }
-
-  // Scanner une image à partir de la caméra
   Future<void> scanImage() async {
-    if (cameraController == null || !cameraController!.value.isInitialized) { // Vérifier le contrôleur
-      return; // Ne rien faire si le contrôleur n'est pas prêt
+    if (cameraController == null || !cameraController!.value.isInitialized) {
+      return; // Si le contrôleur n'est pas prêt
     }
 
     try {
       final pictureFile = await cameraController!.takePicture(); // Prendre une photo
-      final file = File(pictureFile.path); // Créer un fichier
-      final inputImage = InputImage.fromFile(file); // Créer un InputImage
+      final filePath = pictureFile.path; // Obtenir le chemin du fichier
+      final inputImage = InputImage.fromFile(File(filePath));
       final recognizerText = await textRecogniser.processImage(inputImage); // Reconnaître le texte
 
       final foundMedicament = _findMedicaments(recognizerText.text); // Chercher des médicaments
 
-      if (foundMedicament != null) { // Si des détails de médicament sont trouvés
+      if (foundMedicament != null) {
         Navigator.of(context).push(
           MaterialPageRoute(
             builder: (context) => ResultScreen(
-              medicamentInfo: foundMedicament, // Transmettez uniquement les détails des médicaments
+              medicamentInfo: foundMedicament, // Détails du médicament
+              imagePath: filePath, // Chemin de la photo scannée
             ),
           ),
         );
@@ -154,30 +101,29 @@ class _TextScannerState extends State<TextScanner> with WidgetsBindingObserver {
       }
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Une erreur est survenue lors du scan du texte')),
+        SnackBar(content: Text('Erreur lors du scan du texte')),
       );
     }
   }
 
-
-  // Scanner du texte depuis la galerie
   Future<void> chooseImageFromGallery() async {
     final pickedFile = await imagePicker.pickImage(source: ImageSource.gallery);
     if (pickedFile == null) {
-      return;
+      return; // Si aucune image n'est choisie
     }
 
-    final file = File(pickedFile.path); // Créer un fichier
-    final inputImage = InputImage.fromFile(file); // Créer un InputImage
-    final recognizerText = await textRecogniser.processImage(inputImage); // Reconnaître le texte
+    final file = File(pickedFile.path);
+    final inputImage = InputImage.fromFile(file);
+    final recognizerText = await textRecogniser.processImage(inputImage);
 
-    final foundMedicament = _findMedicaments(recognizerText.text); // Chercher des médicaments
+    final foundMedicament = _findMedicaments(recognizerText.text);
 
-    if (foundMedicament != null) { // Si des médicaments sont trouvés
+    if (foundMedicament != null) {
       Navigator.of(context).push(
         MaterialPageRoute(
           builder: (context) => ResultScreen(
-            medicamentInfo: foundMedicament, // Passez uniquement `medicamentInfo`
+            medicamentInfo: foundMedicament,
+            imagePath: file.path,
           ),
         ),
       );
@@ -189,15 +135,44 @@ class _TextScannerState extends State<TextScanner> with WidgetsBindingObserver {
   }
 
   @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (cameraController == null || !cameraController!.value.isInitialized) { // Vérifier le contrôleur
-      return;
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    stopCamera(); // Arrêter la caméra
+    textRecogniser.close();
+    super.dispose();
+  }
+
+  void stopCamera() {
+    if (cameraController != null && cameraController!.value.isInitialized) {
+      cameraController!.dispose();
+      cameraController = null;
+    }
+  }
+
+  void initCameraController(List<CameraDescription> cameras) {
+    if (cameraController != null) {
+      return; // Si le contrôleur est déjà initialisé
     }
 
-    if (state == AppLifecycleState.inactive) { // Si l'application est inactive
-      stopCamera(); // Arrêter la caméra
-    } else if (state == AppLifecycleState.resumed) { // Si l'application reprend
-      startCamera(); // Redémarrer la caméra
+    CameraDescription? camera;
+    for (var i = 0; i < cameras.length; i++) {
+      final CameraDescription current = cameras[i];
+      if (current.lensDirection == CameraLensDirection.back) {
+        camera = current;
+        break; // Choisir la caméra arrière
+      }
+    }
+
+    if (camera != null) {
+      cameraSelected(camera); // Initialiser le contrôleur
+    }
+  }
+
+  Future<void> cameraSelected(CameraDescription camera) async {
+    cameraController = CameraController(camera, ResolutionPreset.max, enableAudio: false);
+    await cameraController?.initialize();
+    if (mounted) {
+      setState(() {});
     }
   }
 
@@ -205,8 +180,16 @@ class _TextScannerState extends State<TextScanner> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Scanner'),
-        backgroundColor: appPrimaryColor, // Couleur de l'interface utilisateur
+        title: Text('Scanner',style: TextStyle(color: Colors.white),),
+        flexibleSpace: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Colors.indigo, Colors.cyan], // Les couleurs du dégradé
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+          ),
+        ),
       ),
       body: isPermissionGranted
           ? Column(
@@ -216,37 +199,72 @@ class _TextScannerState extends State<TextScanner> with WidgetsBindingObserver {
               future: availableCameras(),
               builder: (context, snapshot) {
                 if (snapshot.hasData) {
-                  initCameraController(snapshot.data!); // Initialiser le contrôleur
+                  initCameraController(snapshot.data!);
                   return Center(
-                    child: CameraPreview(cameraController!), // Prévisualisation de la caméra
+                    child: CameraPreview(cameraController!),
                   );
                 } else {
-                  return const LinearProgressIndicator(); // Indicateur de chargement
+                  return const LinearProgressIndicator();
                 }
               },
             ),
           ),
           ElevatedButton(
-            onPressed: scanImage, // Action pour scanner avec la caméra
-            child: Text('Scanner avec la caméra'),
+            onPressed: scanImage,
             style: ElevatedButton.styleFrom(
-              foregroundColor: Colors.white,
-                backgroundColor: appPrimaryColor, // Couleur du texte
+              backgroundColor: Colors.transparent, // Fond transparent
+              shadowColor: Colors.transparent, // Pas d'ombre
+            ),
+            child: Ink(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Colors.indigo, Colors.cyan], // Dégradé modifié
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+
+                borderRadius: BorderRadius.circular(8), // Coins arrondis
+              ),
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: 12, horizontal: 24), // Garder la même taille
+                child: Text(
+                  'Scanner',
+                  style: TextStyle(color: Colors.white),
+                ),
+              ),
             ),
           ),
+
           ElevatedButton(
-            onPressed: chooseImageFromGallery, // Action pour scanner depuis la galerie
-            child: Text('Scanner depuis la galerie'),
+            onPressed: chooseImageFromGallery,
             style: ElevatedButton.styleFrom(
-              foregroundColor: Colors.white,
-                backgroundColor: appPrimaryColor, // Couleur du texte
+              backgroundColor: Colors.transparent, // Fond transparent
+              shadowColor: Colors.transparent, // Pas d'ombre
+            ),
+            child: Ink(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Colors.indigo, Colors.cyan], // Dégradé modifié
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+
+                borderRadius: BorderRadius.circular(8), // Coins arrondis
+              ),
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: 12, horizontal: 24), // Garder la même taille
+                child: Text(
+                  'Scanner depuis la galerie',
+                  style: TextStyle(color: Colors.white),
+                ),
+              ),
             ),
           ),
         ],
       )
           : Center(
         child: Text(
-            'Permission caméra refusée. Accordez la permission pour utiliser l appareil photo.',
+          'Permission de caméra refusée. Accordez la permission pour utiliser la caméra.',
         ),
       ),
     );

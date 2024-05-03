@@ -14,8 +14,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Settings', style: TextStyle(fontFamily: 'Roboto', fontSize: 24, color: Colors.black)),
-        backgroundColor: Color(0xFFFC7B32), // Main color of the app
+        title: Text('Settings', style: TextStyle(fontFamily: 'Roboto', fontSize: 24, color: Colors.white)),
+        flexibleSpace: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Colors.indigo, Colors.cyan], // Les couleurs du dégradé
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+          ),
+        ),
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),

@@ -28,6 +28,8 @@ class _HomeScreenState extends State<HomeScreen> {
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _currentIndex,
         type: BottomNavigationBarType.fixed,
+        selectedItemColor: Colors.cyan[600], // Couleur de l'icône sélectionnée
+
         items: _screens.entries.map((entry) {
           return BottomNavigationBarItem(
             icon: Icon(entry.value['icon']),

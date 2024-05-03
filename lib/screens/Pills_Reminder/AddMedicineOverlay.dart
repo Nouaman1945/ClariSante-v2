@@ -27,8 +27,16 @@ class _AddMedicineOverlayState extends State<AddMedicineOverlay> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Add Medicine'),
-        backgroundColor: Color(0xFFFC7B32),
+        title: Text('Add Medicine',style: TextStyle(color: Colors.white),),
+        flexibleSpace: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Colors.indigo, Colors.cyan], // Les couleurs du dégradé
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+          ),
+        ),
       ),
       body: SingleChildScrollView(
         child: Padding(

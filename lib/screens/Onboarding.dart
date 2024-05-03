@@ -8,23 +8,23 @@ class Onboarding extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(0xFFFC7B32),
+      backgroundColor: Colors.white70,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: EdgeInsets.only(top: 50, left: 16, bottom: 25),
+            padding: EdgeInsets.only(top: 50, left: 16),
             child: Text(
               'ClariSante',
               style: TextStyle(
-                color: Colors.white,
+                color: Colors.indigo,
                 fontSize: 32,
                 fontWeight: FontWeight.bold,
               ),
             ),
           ),
-          Center(child: Image.asset('images/Logo.png', height: 262, width: 262)),
-          SizedBox(height: 50),
+          Center(child: Image.asset('images/logoo.png', height: 262, width: 262)),
+          SizedBox(height: 30),
           Expanded(
             child: Container(
               width: MediaQuery.of(context).size.width,
@@ -40,18 +40,18 @@ class Onboarding extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.center, // Align children to the center horizontally
                   children: [
-                    SizedBox(height: 40),
+                    SizedBox(height: 15),
                     Text(
-                      'ClariSante: Your\n Medication Companion\n Scan, Listen, Empower.',
+                      'ClariSante: Votre\n compagnon de traitement\n Scannez, écoutez, responsabilisez.',
                       style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.w600,
                       ),
                       textAlign: TextAlign.center,
                     ),
-                    SizedBox(height: 10),
+                    SizedBox(height: 4),
                     Text(
-                      'Transforming your medication\n experience. Scan, listen, and empower\n your health journey effortlessly. Your\n personal assistant for medication\n details, reminders, and more.',
+                      'Transformez votre expérience\n en matière de médicaments. Analysez, écoutez et renforcez\n votre parcours de santé sans effort. Votre\n assistant personnel pour les détails\n sur les médicaments, les rappels et bien plus encore.',
                       style: TextStyle(
                         fontSize: 14,
                         color: Color(0xFF878787),
@@ -68,14 +68,15 @@ class Onboarding extends StatelessWidget {
                           Navigator.push(context, MaterialPageRoute(builder: (context) => Langue()));
                         },
                         child: Text(
-                          'Get Started',
+                          'Commencer',
                           style: TextStyle(
                             fontSize: 14,
+                            color: Colors.white,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Color(0xFFFC7B32),
+                          backgroundColor: Colors.indigo,
                           elevation: 0,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                         ),
