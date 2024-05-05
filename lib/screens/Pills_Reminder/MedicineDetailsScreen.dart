@@ -9,20 +9,28 @@ class MedicineDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Medicine Details'),
-        backgroundColor: Color(0xFFFC7B32),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: ListView(
-          children: _buildDetails(),
-        ),
+      appBar: buildAppBar(),
+      body: buildBody(),
+    );
+  }
+
+  AppBar buildAppBar() {
+    return AppBar(
+      title: Text('Medicine Details'),
+      backgroundColor: Color(0xFFFC7B32),
+    );
+  }
+
+  Widget buildBody() {
+    return Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: ListView(
+        children: buildDetails(),
       ),
     );
   }
 
-  List<Widget> _buildDetails() {
+  List<Widget> buildDetails() {
     final details = {
       'Medicine Name': medicine.medicineName,
       'Dosage': medicine.dosage,
@@ -32,13 +40,13 @@ class MedicineDetailsScreen extends StatelessWidget {
       if (medicine.selectedDays != null && medicine.selectedDays!.isNotEmpty) 'Selected Days': medicine.selectedDays!.join(", "),
       if (medicine.intakeDays != null) 'Intake Days': medicine.intakeDays.toString(),
       if (medicine.pauseDays != null) 'Pause Days': medicine.pauseDays.toString(),
-      if (medicine.reminderTime != null) 'Reminder Time': _formatTime(medicine.reminderTime!),
+      if (medicine.reminderTime != null) 'Reminder Time': formatTime(medicine.reminderTime!),
     };
 
-    return details.entries.map((entry) => _buildDetail(entry.key, entry.value)).toList();
+    return details.entries.map((entry) => buildDetail(entry.key, entry.value)).toList();
   }
 
-  Widget _buildDetail(String label, String value) {
+  Widget buildDetail(String label, String value) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8.0),
       child: Column(
@@ -51,7 +59,7 @@ class MedicineDetailsScreen extends StatelessWidget {
     );
   }
 
-  String _formatTime(TimeOfDay time) {
+  String formatTime(TimeOfDay time) {
     return '${time.hour}:${time.minute.toString().padLeft(2, '0')}';
   }
 }

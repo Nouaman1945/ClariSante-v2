@@ -101,22 +101,19 @@ class _PharmaciesScreenState extends State<PharmaciesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
-    Color? backgroundColor = isDarkMode ? Colors.grey[850] : Colors.white;
-    Color textColor = isDarkMode ? Colors.white : Colors.black;
-
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         title: Text("Pharmacies Near Me", style: TextStyle(color: Colors.white)),
-         flexibleSpace: Container(
-           decoration: BoxDecoration(
-             gradient: LinearGradient(
-                colors: [Colors.indigo, Colors.cyan], // Les couleurs du dégradé
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                ),
-             ),
+        flexibleSpace: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Colors.indigo, Colors.cyan],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
           ),
+        ),
       ),
       body: Stack(
         children: [
@@ -129,55 +126,39 @@ class _PharmaciesScreenState extends State<PharmaciesScreen> {
             Center(
               child: CircularProgressIndicator(),
             ),
-          DraggableScrollableSheet(
-            initialChildSize: 0.3, // Petite taille initiale pour voir la carte
-            minChildSize: 0.3,
-            maxChildSize: 0.8,
-            builder: (context, controller) => Container(
-              color: Colors.white,
-              child: Column(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.all(8.0),
-                    child: Text(
-                      'Pharmacies proches de vous',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
+          Container(
+            child: Column(
+              children: [
+                Padding(
+                  padding: EdgeInsets.all(8.0),
+                  child: Text(
+                    'Pharmacies proches de vous',
+                    style: TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
-                  Expanded(
-                    child: ListView.builder(
-                      controller: controller,
-                      itemCount: pharmacies.length,
-                      itemBuilder: (context, index) {
-                        var pharmacy = pharmacies[index];
-                        return ListTile(
-                          title: ShaderMask(
-                            shaderCallback: (bounds) {
-                              return LinearGradient(
-                                colors: [Colors.blue, Colors.purple], // Dégradé pour le titre
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              ).createShader(bounds);
-                            },
-                            child: Text(
-                              pharmacy.name,
-                              style: TextStyle(color: Colors.white), // Doit être utilisé avec ShaderMask
-                            ),
-                          ),
-                          subtitle: Text(pharmacy.address), // Sans dégradé
-                          trailing: ElevatedButton(
-                            onPressed: () => launchMaps(pharmacy.address),
-                            child: Text('Ouvrir dans Maps'),
-                          ),
-                        );
-                      },
-                    ),
+                ),
+                Expanded(
+                  child: ListView.builder(
+                    itemCount: pharmacies.length,
+                    itemBuilder: (context, index) {
+                      var pharmacy = pharmacies[index];
+                      return ListTile(
+                        title: Text(
+                          pharmacy.name,
+                          style: TextStyle(color: Colors.black),
+                        ),
+                        subtitle: Text(pharmacy.address),
+                        trailing: ElevatedButton(
+                          onPressed: () => launchMaps(pharmacy.address),
+                          child: Text('Ouvrir dans Maps'),
+                        ),
+                      );
+                    },
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ],

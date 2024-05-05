@@ -14,7 +14,7 @@ class _AddMedicineOverlayState extends State<AddMedicineOverlay> {
   final _formKey = GlobalKey<FormState>();
   final TextEditingController _medicineNameController = TextEditingController();
   double _dosage = 1.0;
-  String _selectedMedicineType = 'Type 1';
+  String _selectedMedicineType = 'pills';
   String _selectedFrequency = 'Once daily';
   String _selectedMoreOption = 'Cycle mode';
   double _numberOfTimes = 3.0;
@@ -27,7 +27,10 @@ class _AddMedicineOverlayState extends State<AddMedicineOverlay> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Add Medicine',style: TextStyle(color: Colors.white),),
+        title: Text(
+          'Add Medicine',
+          style: TextStyle(color: Colors.white),
+        ),
         flexibleSpace: Container(
           decoration: BoxDecoration(
             gradient: LinearGradient(
@@ -64,10 +67,25 @@ class _AddMedicineOverlayState extends State<AddMedicineOverlay> {
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
                       value: _selectedMedicineType,
-                      items: ['Type 1', 'Type 2', 'Type 3']
-                          .map((type) => DropdownMenuItem(value: type, child: Text(type)))
+                      items: [
+                        'pills',
+                        'IU',
+                        'ampoule(s)',
+                        'application(s)',
+                        'capsule(s)',
+                        'drop(s)',
+                        'gram(s)',
+                        'injection(s)',
+                        'milligram(s)',
+                        'milliliter(s)',
+                        'mm',
+                        'packet(s)'
+                      ] // Ensure these are unique
+                          .map((type) =>
+                              DropdownMenuItem(value: type, child: Text(type)))
                           .toList(),
-                      onChanged: (value) => setState(() => _selectedMedicineType = value.toString()),
+                      onChanged: (value) => setState(
+                          () => _selectedMedicineType = value.toString()),
                       isExpanded: true,
                     ),
                   ),
@@ -79,9 +97,11 @@ class _AddMedicineOverlayState extends State<AddMedicineOverlay> {
                     child: DropdownButton<String>(
                       value: _selectedFrequency,
                       items: ['Once daily', 'Twice daily', 'Other']
-                          .map((freq) => DropdownMenuItem(value: freq, child: Text(freq)))
+                          .map((freq) =>
+                              DropdownMenuItem(value: freq, child: Text(freq)))
                           .toList(),
-                      onChanged: (value) => setState(() => _selectedFrequency = value.toString()),
+                      onChanged: (value) =>
+                          setState(() => _selectedFrequency = value.toString()),
                       isExpanded: true,
                     ),
                   ),
@@ -101,10 +121,16 @@ class _AddMedicineOverlayState extends State<AddMedicineOverlay> {
                     child: DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
                         value: _selectedMoreOption,
-                        items: ['Cycle mode', 'Multiple times daily', 'Specific days of the week']
-                            .map((option) => DropdownMenuItem(value: option, child: Text(option)))
+                        items: [
+                          'Cycle mode',
+                          'Multiple times daily',
+                          'Specific days of the week'
+                        ]
+                            .map((option) => DropdownMenuItem(
+                                value: option, child: Text(option)))
                             .toList(),
-                        onChanged: (value) => setState(() => _selectedMoreOption = value.toString()),
+                        onChanged: (value) => setState(
+                            () => _selectedMoreOption = value.toString()),
                         isExpanded: true,
                       ),
                     ),
@@ -116,12 +142,14 @@ class _AddMedicineOverlayState extends State<AddMedicineOverlay> {
                     _buildNumberInput('Pause Days', _pauseDays, 1.0, 90.0),
                   ] else if (_selectedMoreOption == 'Multiple times daily') ...[
                     SizedBox(height: 16.0),
-                    _buildNumberInput('Number of Times', _numberOfTimes, 3.0, 10.0),
+                    _buildNumberInput(
+                        'Number of Times', _numberOfTimes, 3.0, 10.0),
                     for (int i = 0; i < _numberOfTimes; i++) ...[
                       SizedBox(height: 16.0),
                       _buildTimePicker(i),
                     ],
-                  ] else if (_selectedMoreOption == 'Specific days of the week') ...[
+                  ] else if (_selectedMoreOption ==
+                      'Specific days of the week') ...[
                     SizedBox(height: 16.0),
                     _buildDaySelector(),
                     SizedBox(height: 16.0),
@@ -159,7 +187,8 @@ class _AddMedicineOverlayState extends State<AddMedicineOverlay> {
     );
   }
 
-  Widget _buildNumberInput(String label, double value, double minValue, double maxValue) {
+  Widget _buildNumberInput(
+      String label, double value, double minValue, double maxValue) {
     return Row(
       children: [
         Text(label),
@@ -222,9 +251,23 @@ class _AddMedicineOverlayState extends State<AddMedicineOverlay> {
         medicineName: _medicineNameController.text,
         dosage: _dosage.round().toString(),
         medicineType: _selectedMedicineType,
-        intervalValue: _selectedFrequency == 'Cycle mode' ? _intakeDays.round() : _numberOfTimes.round(),
-        selectedTimes: _selectedFrequency == 'Multiple times daily' ? _selectedTimes.sublist(0, _numberOfTimes.round()).map((time) => time.format(context)).toList() : [],
-        selectedDays: _selectedFrequency == 'Specific days of the week' ? _selectedDays.asMap().entries.where((entry) => entry.value).map((entry) => entry.key).toList() : [],
+        intervalValue: _selectedFrequency == 'Cycle mode'
+            ? _intakeDays.round()
+            : _numberOfTimes.round(),
+        selectedTimes: _selectedFrequency == 'Multiple times daily'
+            ? _selectedTimes
+                .sublist(0, _numberOfTimes.round())
+                .map((time) => time.format(context))
+                .toList()
+            : [],
+        selectedDays: _selectedFrequency == 'Specific days of the week'
+            ? _selectedDays
+                .asMap()
+                .entries
+                .where((entry) => entry.value)
+                .map((entry) => entry.key.toString())
+                .toList()
+            : [],
         intakeDays: _intakeDays.round(),
         pauseDays: _pauseDays.round(),
         isReminderOff: true,

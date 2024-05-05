@@ -178,95 +178,87 @@ class _TextScannerState extends State<TextScanner> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('Scanner',style: TextStyle(color: Colors.white),),
-        flexibleSpace: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [Colors.indigo, Colors.cyan], // Les couleurs du dégradé
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-          ),
-        ),
-      ),
-      body: isPermissionGranted
-          ? Column(
-        children: [
-          Expanded(
-            child: FutureBuilder<List<CameraDescription>>(
-              future: availableCameras(),
-              builder: (context, snapshot) {
-                if (snapshot.hasData) {
-                  initCameraController(snapshot.data!);
-                  return Center(
-                    child: CameraPreview(cameraController!),
-                  );
-                } else {
-                  return const LinearProgressIndicator();
-                }
-              },
-            ),
-          ),
-          ElevatedButton(
-            onPressed: scanImage,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.transparent, // Fond transparent
-              shadowColor: Colors.transparent, // Pas d'ombre
-            ),
-            child: Ink(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return Scaffold(
+          appBar: AppBar(
+            automaticallyImplyLeading: false,
+            title: Text('Scanner',style: TextStyle(color: Colors.white),),
+            flexibleSpace: Container(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [Colors.indigo, Colors.cyan], // Dégradé modifié
+                  colors: [Colors.indigo, Colors.cyan],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
-
-                borderRadius: BorderRadius.circular(8), // Coins arrondis
-              ),
-              child: Padding(
-                padding: EdgeInsets.symmetric(vertical: 12, horizontal: 24), // Garder la même taille
-                child: Text(
-                  'Scanner',
-                  style: TextStyle(color: Colors.white),
-                ),
               ),
             ),
           ),
-
-          ElevatedButton(
-            onPressed: chooseImageFromGallery,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.transparent, // Fond transparent
-              shadowColor: Colors.transparent, // Pas d'ombre
-            ),
-            child: Ink(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Colors.indigo, Colors.cyan], // Dégradé modifié
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
+          body: isPermissionGranted
+              ? Column(
+            children: [
+              Expanded(
+                child: FutureBuilder<List<CameraDescription>>(
+                  future: availableCameras(),
+                  builder: (context, snapshot) {
+                    if (snapshot.hasData) {
+                      initCameraController(snapshot.data!);
+                      return Padding(
+                        padding: EdgeInsets.only(top: constraints.maxHeight * 0.02), // Use a percentage of the screen height
+                        child: Center(
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(20),
+                            child: CameraPreview(cameraController!),
+                          ),
+                        ),
+                      );
+                    } else {
+                      return const LinearProgressIndicator();
+                    }
+                  },
                 ),
-
-                borderRadius: BorderRadius.circular(8), // Coins arrondis
               ),
-              child: Padding(
-                padding: EdgeInsets.symmetric(vertical: 12, horizontal: 24), // Garder la même taille
-                child: Text(
-                  'Scanner depuis la galerie',
-                  style: TextStyle(color: Colors.white),
+              ElevatedButton(
+                onPressed: scanImage,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.indigo,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                ),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(vertical: constraints.maxHeight * 0.01, horizontal: constraints.maxWidth * 0.05), // Use a percentage of the screen width and height
+                  child: Text(
+                    'Scanner',
+                  ),
                 ),
               ),
+              ElevatedButton(
+                onPressed: chooseImageFromGallery,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.indigo,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                ),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(vertical: constraints.maxHeight * 0.01, horizontal: constraints.maxWidth * 0.05), // Use a percentage of the screen width and height
+                  child: Text(
+                    'Scanner depuis la galerie',
+                  ),
+                ),
+              ),
+            ],
+          )
+              : Center(
+            child: Text(
+              'Permission de caméra refusée. Accordez la permission pour utiliser la caméra.',
             ),
           ),
-        ],
-      )
-          : Center(
-        child: Text(
-          'Permission de caméra refusée. Accordez la permission pour utiliser la caméra.',
-        ),
-      ),
+        );
+      },
     );
   }
 }

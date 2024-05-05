@@ -2,23 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../utils/app_state.dart';
 
-class SettingsScreen extends StatefulWidget {
-  @override
-  _SettingsScreenState createState() => _SettingsScreenState();
-}
-
-class _SettingsScreenState extends State<SettingsScreen> {
+class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var appState = Provider.of<AppState>(context);
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Settings', style: TextStyle(fontFamily: 'Roboto', fontSize: 24, color: Colors.white)),
+        title: Text('Settings'),
         flexibleSpace: Container(
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: [Colors.indigo, Colors.cyan], // Les couleurs du dégradé
+              colors: [Colors.indigo, Colors.cyan],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
@@ -30,40 +25,34 @@ class _SettingsScreenState extends State<SettingsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Language Preference',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            DropdownButton<String>(
-              value: appState.appLocale.languageCode,
-              onChanged: (String? languageCode) {
-                var locale = Locale(languageCode!);
-                appState.setAppLocale(locale);
-              },
-              items: <String>['en', 'fr', 'es', 'de']
-                  .map<DropdownMenuItem<String>>((String value) {
-                return DropdownMenuItem<String>(
-                  value: value,
-                  child: Text(value),
-                );
-              }).toList(),
-            ),
+            buildDropdown(appState, 'Language Preference', appState.appLocale.languageCode, ['en', 'fr', 'es', 'de'], (value) => appState.setAppLocale(Locale(value))),
             SizedBox(height: 20),
-            Text(
-              'Theme',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            SwitchListTile(
-              title: Text('Dark Theme'),
-              value: appState.themeData == ThemeData.dark(),
-              onChanged: (value) {
-                var newTheme = value ? ThemeData.dark() : ThemeData.light();
-                appState.setThemeData(newTheme);
-              },
-            ),
+            buildSwitch(appState, 'Theme', 'Dark Theme', appState.themeData == ThemeData.dark(), (value) => appState.setThemeData(value ? ThemeData.dark() : ThemeData.light())),
           ],
         ),
       ),
+    );
+  }
+
+  DropdownButton<String> buildDropdown(AppState appState, String title, String value, List<String> items, Function(String) onChanged) {
+    return DropdownButton<String>(
+      value: value,
+      onChanged: (String? newValue) => onChanged(newValue!),
+      items: items.map<DropdownMenuItem<String>>((String value) {
+        return DropdownMenuItem<String>(
+          value: value,
+          child: Text(value),
+        );
+      }).toList(),
+    );
+  }
+
+  SwitchListTile buildSwitch(AppState appState, String title, String subtitle, bool value, Function(bool) onChanged) {
+    return SwitchListTile(
+      title: Text(title),
+      subtitle: Text(subtitle),
+      value: value,
+      onChanged: onChanged,
     );
   }
 }

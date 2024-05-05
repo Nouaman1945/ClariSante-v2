@@ -45,6 +45,7 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         title: Text(
           userCity == null ? 'Enter Your City' : 'Doctors in ${userCity}',
           style: const TextStyle(fontFamily: 'Roboto', fontSize: 24, color: Colors.white),
@@ -58,13 +59,7 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
             ),
           ),
         ),
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back),
-          color: Colors.white,
-          onPressed: () {
-            setState(() => userCity = null); // Réinitialisation de la ville
-          },
-        ),
+
       ),
       body: userCity == null
           ? Center(
@@ -90,25 +85,17 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
             ),
             SizedBox(height: 20,),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.transparent, // Pour permettre le dégradé
-                shadowColor: Colors.transparent, // Pour éviter les ombres indésirables
-              ),
               onPressed: () {
-                setState(() => userCity = _cityController.text); // Définir la ville
+                setState(() => userCity = _cityController.text);
               },
-              child: Ink(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [Colors.indigo, Colors.cyan], // Un dégradé d'orange à rouge
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
+              child: const Text('Valider', style: TextStyle(color: Colors.white)),
+              style: ButtonStyle(
+                backgroundColor: MaterialStateProperty.all<Color>(Colors.cyan),
+                padding: MaterialStateProperty.all<EdgeInsets>(EdgeInsets.symmetric(vertical: 12, horizontal: 24)),
+                shape: MaterialStateProperty.all<RoundedRectangleBorder>(
+                  RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
                   ),
-                  borderRadius: BorderRadius.circular(8), // Pour arrondir les coins
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 24), // Ajuster le remplissage
-                  child: const Text('Valider', style: TextStyle(color: Colors.white)), // Conserver le style du texte
                 ),
               ),
             ),
